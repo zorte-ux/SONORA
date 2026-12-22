@@ -2,24 +2,37 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ma Musique</title>
 <style>
-body{margin:0;background:#1c1530;color:#f3eefc;font:16px system-ui,sans-serif;padding:calc(env(safe-area-inset-top) + 12px) 14px 200px}
+:root{--bg:#1c1530;--fg:#f3eefc;--box:#33264f;--ac:#ffb84d}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px system-ui,sans-serif;padding:calc(env(safe-area-inset-top) + 12px) 14px 260px}
 h1{margin:0 0 12px;font-size:28px}
-button,select,input{font:inherit;color:inherit;background:#33264f;border:0;border-radius:8px;padding:10px 12px}
+button,select,input{font:inherit;color:inherit;background:var(--box);border:0;border-radius:8px;padding:10px 12px}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-.on{background:#ffb84d;color:#1c1530}
+.on{background:var(--ac);color:#000}
 #q{flex:1}
-li{display:flex;gap:6px;align-items:center;border-bottom:1px solid #33264f;padding:6px 0;list-style:none}
+li{display:flex;gap:6px;align-items:center;border-bottom:1px solid var(--box);padding:6px 0;list-style:none}
 li span{flex:1;overflow-wrap:anywhere}
 ul{padding:0}
-footer{position:fixed;left:0;right:0;bottom:0;background:#271d40;padding:10px 14px calc(env(safe-area-inset-bottom) + 10px)}
-audio{width:100%}
+footer{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:2px solid var(--ac);padding:10px 14px calc(env(safe-area-inset-bottom) + 10px)}
+#seek{width:100%;accent-color:var(--ac);padding:0}
+.np{display:flex;gap:12px;align-items:center}
+#disc{width:56px;height:56px;flex:none;border-radius:50%;background:radial-gradient(circle,var(--bg) 0 7px,var(--ac) 8px 17px,#000 18px);border:2px dashed var(--ac);animation:spin 4s linear infinite paused}
+.playing #disc{animation-play-state:running}
+.nospin #disc{animation:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+details{margin-bottom:10px}
 </style>
-<h1>Ma Musique</h1>
+<h1 id="title">Ma Musique</h1>
+<details><summary>Personnaliser</summary><div class="row">
+<select id="theme"><option value="violet">Violet</option><option value="noir">Noir</option><option value="clair">Clair</option></select>
+<label>Couleur <input type="color" id="color" value="#ffb84d"></label>
+<input id="name" placeholder="Nom de l'appli" maxlength="24">
+<label><input type="checkbox" id="spin" checked> Disque animé</label></div></details>
 <div class="row"><button class="on" id="imp">Importer des MP3</button><input type="file" id="file" accept="audio/*" multiple hidden>
 <input id="q" placeholder="Rechercher un titre"></div>
 <div class="row"><select id="view"></select><button id="new">Nouvelle playlist</button><button id="del" hidden>Supprimer la playlist</button></div>
 <ul id="list"></ul>
-<footer><div id="now">Aucun titre en lecture</div><audio id="a" controls></audio>
+<footer><div class="np"><div id="disc"></div><div style="flex:1"><div id="now">Aucun titre en lecture</div><small id="time">0:00 / 0:00</small></div><button id="pp">Lecture</button></div>
+<input type="range" id="seek" value="0" max="100" step="any"><audio id="a"></audio>
 <div class="row" style="margin:6px 0 0"><button id="prev">Précédent</button><button id="next">Suivant</button><button id="shuf">Aléatoire</button><button id="rep">Répéter</button>
 <select id="sleep"><option value="0">Minuteur</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">60 min</option></select></div></footer>
 <script>
@@ -68,4 +81,23 @@ $('file').onchange=e=>{const t=db.transaction('songs','readwrite');for(const f o
 $('q').oninput=render;$('view').onchange=render;
 $('new').onclick=()=>{const n=(prompt('Nom de la playlist')||'').trim();if(n&&!s.lists[n]){s.lists[n]=[];save();menu();$('view').value='p:'+n;render()}};
 $('del').onclick=()=>{if(confirm('Supprimer cette playlist ?')){delete s.lists[$('view').value.slice(2)];save();menu();render()}};
+const themes={violet:['#1c1530','#f3eefc','#33264f'],noir:['#000000','#ffffff','#222222'],clair:['#ffffff','#1a1a1a','#e8e8ee']};
+s.ui=Object.assign({theme:'violet',color:'#ffb84d',name:'',spin:true},s.ui);
+function style(){const u=s.ui,r=document.documentElement.style,t=themes[u.theme];['--bg','--fg','--box'].forEach((k,i)=>r.setProperty(k,t[i]));
+ r.setProperty('--ac',u.color);r.colorScheme=u.theme=='clair'?'light':'dark';$('title').textContent=u.name||'Ma Musique';document.body.classList.toggle('nospin',!u.spin)}
+for(const k of ['theme','color','name'])$(k).value=s.ui[k];$('spin').checked=s.ui.spin;
+for(const k of ['theme','color','name','spin'])$(k).oninput=e=>{s.ui[k]=k=='spin'?e.target.checked:e.target.value;save();style()};
+style();
+const a=$('a'),ms=window.Capacitor?.Plugins?.MediaSession;
+const fmt=t=>isFinite(t)?Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'):'0:00';
+const pos=()=>{if(ms&&isFinite(a.duration))ms.setPositionState({duration:a.duration,position:a.currentTime,playbackRate:1})};
+const toggle=()=>{if(!a.src)return;a.paused?a.play():a.pause()};
+$('pp').onclick=toggle;
+a.ontimeupdate=()=>{$('time').textContent=fmt(a.currentTime)+' / '+fmt(a.duration);$('seek').value=a.duration?a.currentTime/a.duration*100:0};
+$('seek').oninput=e=>{if(a.duration)a.currentTime=e.target.value/100*a.duration};
+function state(){const on=!a.paused;document.body.classList.toggle('playing',on);$('pp').textContent=on?'Pause':'Lecture';
+ if(ms){ms.setMetadata({title:$('now').textContent,artist:s.ui.name||'Ma Musique'});ms.setPlaybackState({playbackState:on?'playing':'paused'});pos()}}
+a.onplay=a.onpause=a.onloadedmetadata=a.onseeked=state;
+if(ms){const on=(action,f)=>ms.setActionHandler({action},f);
+ on('play',()=>a.play());on('pause',()=>a.pause());on('previoustrack',()=>step(-1));on('nexttrack',()=>step(1));on('seekto',d=>{a.currentTime=d.seekTime})}
 </script></html>
