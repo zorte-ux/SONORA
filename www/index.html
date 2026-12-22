@@ -77,6 +77,11 @@ summary{font-weight:600;font-size:17px}#account details{opacity:1}
 #account .card button,#account .card select,#account .card input:not([type=range]){background:var(--bg)}
 #account input[type=color]{width:56px;height:40px;padding:4px}#avatar{margin:0 auto 12px;display:block}
 #sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#sum div{background:var(--box);border-radius:14px;padding:12px 4px;text-align:center;font-size:12px}#sum b{display:block;font-size:22px}
+#chips button{flex:none;width:auto;border-radius:99px;background:var(--box);padding:8px 14px}#chips button.on{background:var(--ac);color:#000}
+.tiles{display:grid!important;grid-template-columns:1fr 1fr;gap:14px;width:100%}.tiles button{background:none;border-radius:0;padding:0;text-align:left;min-width:0}
+.tiles img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:var(--box)}.tiles b,.tiles small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#list>.hero{display:block;text-align:center}.hero img{width:180px;height:180px;border-radius:14px;object-fit:cover}
+footer.big{background:linear-gradient(color-mix(in srgb,var(--tint,var(--box)) 60%,var(--bg)),var(--bg) 70%)}
 </style>
 <div class="head"><img src="logo.png" alt=""><h1 id="title">SONORA</h1></div>
 
@@ -84,7 +89,8 @@ summary{font-weight:600;font-size:17px}#account details{opacity:1}
 <input id="q" placeholder="Rechercher un titre"></div>
 <div class="row"><select id="view"></select><button id="new">Nouvelle playlist</button><button id="del" hidden>Supprimer la playlist</button></div>
 <select id="sort"><option value="">Ordre de la liste</option><option value="name">Tri : nom</option><option value="date">Tri : ajout récent</option><option value="plays">Tri : plus écoutés</option></select>
-<img id="pcover" alt="" hidden><button id="pimg" hidden>Image de la playlist</button><input type="file" id="pfile" accept="image/*" hidden>
+<div id="yt" class="card" hidden><input id="ytl" readonly style="width:100%"><div class="row"><button id="ytc">Copier le lien YouTube</button><button id="yto">Ouvrir</button></div></div>
+<div id="chips" class="news" hidden></div><img id="pcover" alt="" hidden><button id="pimg" hidden>Image de la playlist</button><input type="file" id="pfile" accept="image/*" hidden>
 <div id="account" hidden>
 <div class="card" style="text-align:center"><img id="avatar" alt="Changer la photo"><input type="file" id="ava" accept="image/*" hidden><input id="pseudo" placeholder="Ton pseudo" maxlength="24">
 <div class="row" style="justify-content:center"><button id="pick">Changer la photo</button><button id="unpick">Retirer</button></div></div>
@@ -288,4 +294,40 @@ async function update(manual){try{const r=await fetch('https://api.github.com/re
   if(BUILD&&apk&&n>BUILD){if(confirm('Nouvelle version de SONORA disponible. La télécharger ?'))window.open(apk.browser_download_url,'_blank')}
   else if(manual)alert('SONORA est à jour.')}catch(e){if(manual)alert('Impossible de vérifier. Réessaie plus tard.')}}
 $('check').onclick=()=>update(true);update();
+let lt='pl',open=null,resumed=false;
+$('q').placeholder='Titre et artiste';
+function tile(box,name,sub,img,f){const b=document.createElement('button'),i=new Image(),n=document.createElement('b'),m=document.createElement('small');i.src=img||'logo.png';i.alt='';n.textContent=name;m.textContent=sub;b.append(i,n,m);b.onclick=f;box.append(b)}
+const groups=k=>songs.reduce((m,x)=>{if(x[k])(m.get(x[k])||m.set(x[k],[]).get(x[k])).push(x);return m},new Map());
+const prevRender=render;
+render=function(){const lib=tab=='lib';
+ if(open&&lt=='pl'&&!s.lists[open])open=null;
+ if(lib)$('view').value=lt=='pl'&&open?'p:'+open:'all';
+ prevRender();
+ const q=$('q').value.trim();$('yt').hidden=!(tab=='search'&&q);$('ytl').value='https://www.youtube.com/results?search_query='+encodeURIComponent(q);
+ $('chips').hidden=!lib;$('view').hidden=true;
+ if(tab=='home'){const t=document.createElement('h2');t.textContent=(new Date().getHours()<18?'Bonjour ':'Bonsoir ')+(s.pseudo||'');$('list').prepend(t)}
+ if(!lib)return;
+ $('view').parentNode.hidden=lt!='pl';$('new').hidden=!!open;$('sort').hidden=lt!='all';
+ $('chips').textContent='';for(const [k,t] of [['pl','Playlists'],['artist','Artistes'],['album','Albums'],['all','Titres']]){btn($('chips'),t,()=>{lt=k;open=null;render()});if(k==lt)$('chips').lastChild.className='on'}
+ if(lt=='all')return;
+ const L=$('list'),map=lt=='pl'?new Map(Object.entries(s.lists).map(([n,ids])=>[n,ids.map(i=>songs.find(x=>x.id==i)).filter(Boolean)])):groups(lt);
+ if(!open){L.textContent='';const g=document.createElement('div');g.className='tiles';
+  for(const [n,l] of map)tile(g,n,l.length+' titres',s.cover[lt=='pl'?n:'']||l.find(x=>x.cover)?.cover,()=>{open=n;render()});
+  if(!map.size)g.textContent=lt=='pl'?'Aucune playlist.':'Aucune information trouvée dans tes MP3.';L.append(g);return}
+ const items=map.get(open)||[],ids=items.map(x=>x.id);
+ if(lt!='pl'){L.textContent='';items.forEach(x=>row(x,ids))}
+ const d=document.createElement('div'),i=new Image(),t=document.createElement('h2');d.className='hero';i.src=s.cover[lt=='pl'?open:'']||items.find(x=>x.cover)?.cover||'logo.png';i.alt='';t.textContent=open;
+ d.append(i,t);btn(d,'Retour',()=>{open=null;render()});btn(d,'Tout lire',()=>{if(ids.length){queue=ids;up=[];play(ids[0])}});
+ if(lt=='pl')btn(d,'Renommer',()=>{const n=(prompt('Nouveau nom',open)||'').trim();if(!n||s.lists[n])return;s.lists[n]=s.lists[open];delete s.lists[open];if(s.cover[open]){s.cover[n]=s.cover[open];delete s.cover[open]}open=n;save();menu();render()});
+ L.prepend(d);$('pcover').hidden=true};
+const addList=$('new').onclick;$('new').onclick=()=>{const before=Object.keys(s.lists);addList();const n=Object.keys(s.lists).find(k=>!before.includes(k));if(n){open=n;render()}};
+$('ytc').onclick=()=>navigator.clipboard.writeText($('ytl').value).then(()=>alert('Lien copié.'),()=>{$('ytl').select();alert('Copie le lien sélectionné.')});
+$('yto').onclick=()=>window.open($('ytl').value,'_blank');
+function tint(){const src=song().cover,f=document.querySelector('footer');if(!src)return f.style.removeProperty('--tint');const i=new Image();i.onload=()=>{const c=document.createElement('canvas').getContext('2d');c.drawImage(i,0,0,1,1);const [r,g,b]=c.getImageData(0,0,1,1).data;f.style.setProperty('--tint',`rgb(${r},${g},${b})`)};i.src=src}
+$('a').addEventListener('loadedmetadata',tint);
+let tick=0;$('a').addEventListener('timeupdate',()=>{if(cur!==null&&Date.now()-tick>5000){tick=Date.now();s.last={id:cur,t:$('a').currentTime};save()}});
+const afterResume=render;render=function(){if(!resumed&&songs.length){resumed=true;const x=songs.find(y=>y.id==s.last?.id);
+  if(x&&cur===null){cur=x.id;queue=songs.map(y=>y.id);at=queue.indexOf(cur);$('a').src=URL.createObjectURL(x.file);$('a').currentTime=s.last.t;$('now').textContent=x.name;if(x.cover)$('disc').style.backgroundImage=`url(${x.cover})`}}afterResume()};
+let sx=0;const np=document.querySelector('.np');np.addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});
+np.addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>60)step(d<0?1:-1)});
 </script></html>
