@@ -1,0 +1,71 @@
+<!doctype html><html lang="fr"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ma Musique</title>
+<style>
+body{margin:0;background:#1c1530;color:#f3eefc;font:16px system-ui,sans-serif;padding:calc(env(safe-area-inset-top) + 12px) 14px 200px}
+h1{margin:0 0 12px;font-size:28px}
+button,select,input{font:inherit;color:inherit;background:#33264f;border:0;border-radius:8px;padding:10px 12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.on{background:#ffb84d;color:#1c1530}
+#q{flex:1}
+li{display:flex;gap:6px;align-items:center;border-bottom:1px solid #33264f;padding:6px 0;list-style:none}
+li span{flex:1;overflow-wrap:anywhere}
+ul{padding:0}
+footer{position:fixed;left:0;right:0;bottom:0;background:#271d40;padding:10px 14px calc(env(safe-area-inset-bottom) + 10px)}
+audio{width:100%}
+</style>
+<h1>Ma Musique</h1>
+<div class="row"><button class="on" id="imp">Importer des MP3</button><input type="file" id="file" accept="audio/*" multiple hidden>
+<input id="q" placeholder="Rechercher un titre"></div>
+<div class="row"><select id="view"></select><button id="new">Nouvelle playlist</button><button id="del" hidden>Supprimer la playlist</button></div>
+<ul id="list"></ul>
+<footer><div id="now">Aucun titre en lecture</div><audio id="a" controls></audio>
+<div class="row" style="margin:6px 0 0"><button id="prev">Précédent</button><button id="next">Suivant</button><button id="shuf">Aléatoire</button><button id="rep">Répéter</button>
+<select id="sleep"><option value="0">Minuteur</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">60 min</option></select></div></footer>
+<script>
+const $=id=>document.getElementById(id);
+let db,songs=[],s={lists:{},fav:[],hist:[]},queue=[],cur=null,shuf=false,rep=false,timer;
+try{s=JSON.parse(localStorage.mm)||s}catch(e){}
+const save=()=>localStorage.mm=JSON.stringify(s);
+const store=m=>db.transaction('songs',m).objectStore('songs');
+const req=indexedDB.open('mamusique',1);
+req.onupgradeneeded=()=>req.result.createObjectStore('songs',{keyPath:'id',autoIncrement:true});
+req.onsuccess=()=>{db=req.result;load()};
+function load(){store('readonly').getAll().onsuccess=e=>{songs=e.target.result;menu();render()}}
+function menu(){const v=$('view').value||'all';$('view').innerHTML='';
+ [['all','Tous les titres'],['fav','Favoris'],['hist','Historique'],...Object.keys(s.lists).map(n=>['p:'+n,n])].forEach(([val,t])=>$('view').add(new Option(t,val)));
+ $('view').value=v;if(!$('view').value)$('view').value='all'}
+function shown(){const v=$('view').value,q=$('q').value.toLowerCase();
+ const ids=v=='fav'?s.fav:v=='hist'?s.hist:v.startsWith('p:')?s.lists[v.slice(2)]:songs.map(x=>x.id);
+ return ids.map(i=>songs.find(x=>x.id==i)).filter(x=>x&&x.name.toLowerCase().includes(q))}
+function btn(li,t,f){const b=document.createElement('button');b.textContent=t;b.onclick=f;li.append(b)}
+function render(){const v=$('view').value,L=$('list');L.innerHTML='';$('del').hidden=!v.startsWith('p:');
+ const items=shown();
+ if(!items.length)L.textContent='Aucun titre ici. Importe des MP3 ou ajoute-les à cette liste.';
+ items.forEach(x=>{const li=document.createElement('li'),n=document.createElement('span');n.textContent=x.name;li.append(n);
+  n.onclick=()=>{queue=shown().map(y=>y.id);play(x.id)};
+  btn(li,s.fav.includes(x.id)?'★':'☆',()=>{s.fav=s.fav.includes(x.id)?s.fav.filter(i=>i!=x.id):[...s.fav,x.id];save();render()});
+  const names=Object.keys(s.lists);
+  if(names.length){const a=document.createElement('select');a.style.width='52px';a.add(new Option('+',''));names.forEach(p=>a.add(new Option(p,p)));
+   a.onchange=()=>{const p=s.lists[a.value];if(p&&!p.includes(x.id))p.push(x.id);save();a.value=''};li.append(a)}
+  btn(li,'✕',()=>{if(v.startsWith('p:')){const n=v.slice(2);s.lists[n]=s.lists[n].filter(i=>i!=x.id);save();render()}
+   else if(confirm('Supprimer ce titre de l’appli ?'))store('readwrite').delete(x.id).onsuccess=load});
+  L.append(li)})}
+function play(id){const x=songs.find(y=>y.id==id);if(!x)return;cur=id;URL.revokeObjectURL($('a').src);
+ $('a').src=URL.createObjectURL(x.file);$('a').play();$('now').textContent=x.name;
+ s.hist=[id,...s.hist.filter(i=>i!=id)].slice(0,30);save()}
+function step(d){if(!queue.length)return;let i=queue.indexOf(cur)+d;
+ if(shuf&&queue.length>1){do i=Math.floor(Math.random()*queue.length);while(queue[i]==cur)}
+ play(queue[(i+queue.length)%queue.length])}
+$('a').onended=()=>{if(rep)play(cur);else if(shuf||queue.indexOf(cur)<queue.length-1)step(1)};
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('shuf').onclick=e=>{shuf=!shuf;e.target.classList.toggle('on',shuf)};
+$('rep').onclick=e=>{rep=!rep;e.target.classList.toggle('on',rep)};
+$('sleep').onchange=e=>{clearTimeout(timer);if(+e.target.value)timer=setTimeout(()=>{$('a').pause();e.target.value='0'},e.target.value*60000)};
+$('imp').onclick=()=>$('file').click();
+$('file').onchange=e=>{const t=db.transaction('songs','readwrite');for(const f of e.target.files)t.objectStore('songs').add({name:f.name.replace(/\.[^.]+$/,''),file:f});
+ t.oncomplete=load;t.onabort=()=>alert('Import impossible : vérifie l’espace libre.');e.target.value=''};
+$('q').oninput=render;$('view').onchange=render;
+$('new').onclick=()=>{const n=(prompt('Nom de la playlist')||'').trim();if(n&&!s.lists[n]){s.lists[n]=[];save();menu();$('view').value='p:'+n;render()}};
+$('del').onclick=()=>{if(confirm('Supprimer cette playlist ?')){delete s.lists[$('view').value.slice(2)];save();menu();render()}};
+</script></html>
