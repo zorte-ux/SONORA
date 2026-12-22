@@ -22,6 +22,56 @@ jobs:
           for n in ic_launcher ic_launcher_round; do
             echo '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@android:color/black"/><foreground android:drawable="@drawable/sonora"/></adaptive-icon>' > $R/mipmap-anydpi-v26/$n.xml
           done
+      - name: Widget SONORA
+        run: |
+          M=android/app/src/main
+          mkdir -p $M/res/layout $M/res/xml $M/java/com/enzo/mamusique
+          cat > $M/res/layout/widget.xml <<'X'
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#000000" android:padding="8dp">
+            <ImageButton android:id="@+id/open" android:background="@android:color/transparent" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:src="@drawable/sonora" android:scaleType="fitCenter"/>
+            <ImageButton android:id="@+id/prev" android:background="@android:color/transparent" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:src="@android:drawable/ic_media_previous"/>
+            <ImageButton android:id="@+id/play" android:background="@android:color/transparent" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:src="@android:drawable/ic_media_play"/>
+            <ImageButton android:id="@+id/next" android:background="@android:color/transparent" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:src="@android:drawable/ic_media_next"/>
+          </LinearLayout>
+          X
+          cat > $M/res/xml/widget_info.xml <<'X'
+          <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android" android:minWidth="250dp" android:minHeight="60dp" android:initialLayout="@layout/widget" android:resizeMode="horizontal"/>
+          X
+          cat > $M/java/com/enzo/mamusique/SonoraWidget.java <<'X'
+          package com.enzo.mamusique;
+          import android.app.PendingIntent;
+          import android.appwidget.*;
+          import android.content.*;
+          import android.media.AudioManager;
+          import android.view.KeyEvent;
+          import android.widget.RemoteViews;
+          public class SonoraWidget extends AppWidgetProvider {
+            public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
+              RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget);
+              int[] buttons = {R.id.prev, R.id.play, R.id.next};
+              int[] keys = {KeyEvent.KEYCODE_MEDIA_PREVIOUS, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_MEDIA_NEXT};
+              for (int i = 0; i < 3; i++) v.setOnClickPendingIntent(buttons[i], PendingIntent.getBroadcast(c, keys[i],
+                new Intent(c, SonoraWidget.class).setAction("KEY").putExtra("key", keys[i]), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+              v.setOnClickPendingIntent(R.id.open, PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class), PendingIntent.FLAG_IMMUTABLE));
+              m.updateAppWidget(ids, v);
+            }
+            public void onReceive(Context c, Intent i) {
+              if (!"KEY".equals(i.getAction())) { super.onReceive(c, i); return; }
+              AudioManager a = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
+              int key = i.getIntExtra("key", 0);
+              a.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, key));
+              a.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, key));
+            }
+          }
+          X
+          sed -i 's#</application>#<receiver android:name=".SonoraWidget" android:exported="true"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info"/></receiver></application>#' $M/AndroidManifest.xml
+          sed -i 's#</manifest>#<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29"/></manifest>#' $M/AndroidManifest.xml
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.android/debug.keystore
+            ~/.config/.android/debug.keystore
+          key: sonora-keystore-v1
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
