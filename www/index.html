@@ -81,7 +81,7 @@ footer:not(.big)>#lbtn,footer:not(.big)>#sbtn{display:none}
 <img id="pcover" alt="" hidden><button id="pimg" hidden>Image de la playlist</button><input type="file" id="pfile" accept="image/*" hidden>
 <div id="account" hidden style="text-align:center"><img id="avatar" alt="Photo de profil">
 <div class="row" style="justify-content:center"><button id="pick">Changer la photo</button><button id="unpick">Retirer</button><input type="file" id="ava" accept="image/*" hidden></div>
-<input id="pseudo" placeholder="Ton pseudo" maxlength="24"><p id="sum"></p><div style="text-align:left"><h2>Personnaliser mon appli</h2><div class="row">
+<div class="row" style="justify-content:center"><button id="check">Rechercher une mise à jour</button></div><input id="pseudo" placeholder="Ton pseudo" maxlength="24"><p id="sum"></p><div style="text-align:left"><h2>Personnaliser mon appli</h2><div class="row">
 <select id="theme"><option value="violet">Violet</option><option value="noir">Noir</option><option value="clair">Clair</option></select>
 <label>Couleur <input type="color" id="color" value="#ffffff"></label>
 <input id="name" placeholder="Nom de l'appli" maxlength="24">
@@ -272,4 +272,10 @@ $('pick').onclick=()=>$('ava').click();
 $('ava').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{s.photo=await shrink(f);save();render()}catch(x){alert('Photo impossible à enregistrer.')}};
 $('unpick').onclick=()=>{delete s.photo;save();render()};
 $('pseudo').oninput=e=>{s.pseudo=e.target.value;save()};
+const BUILD=0;
+async function update(manual){try{const r=await fetch('https://api.github.com/repos/zorte-ux/SONORA/releases/latest',{cache:'no-store'});if(!r.ok)throw 0;
+  const rel=await r.json(),n=+(rel.tag_name.match(/^build-(\d+)$/)||[])[1],apk=rel.assets.find(x=>x.name.endsWith('.apk'));
+  if(BUILD&&apk&&n>BUILD){if(confirm('Nouvelle version de SONORA disponible. La télécharger ?'))window.open(apk.browser_download_url,'_blank')}
+  else if(manual)alert('SONORA est à jour.')}catch(e){if(manual)alert('Impossible de vérifier. Réessaie plus tard.')}}
+$('check').onclick=()=>update(true);update();
 </script></html>
