@@ -1,5 +1,7 @@
 name: APK
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -10,6 +12,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: 21}
       - run: npm install
+      - run: sed -i 's/const BUILD=0;/const BUILD=${{ github.run_number }};/' www/index.html
       - run: npx cap add android
       - run: npx cap sync android
       - run: sed -i 's#</manifest>#<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/></manifest>#' android/app/src/main/AndroidManifest.xml
@@ -66,14 +69,31 @@ jobs:
           X
           sed -i 's#</application>#<receiver android:name=".SonoraWidget" android:exported="true"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info"/></receiver></application>#' $M/AndroidManifest.xml
           sed -i 's#</manifest>#<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29"/></manifest>#' $M/AndroidManifest.xml
-      - uses: actions/cache@v4
-        with:
-          path: |
-            ~/.android/debug.keystore
-            ~/.config/.android/debug.keystore
-          key: sonora-keystore-v1
+      - name: Signature et numero de version
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+        run: |
+          test -n "$SIGNING_KEY" || { echo "Secret SIGNING_KEY manquant"; exit 1; }
+          echo "$SIGNING_KEY" | base64 -d > android/app/sonora.keystore
+          cat >> android/app/build.gradle <<X
+          android {
+            defaultConfig { versionCode ${{ github.run_number }} }
+            signingConfigs { debug {
+              storeFile file('sonora.keystore')
+              storePassword 'android'
+              keyAlias 'androiddebugkey'
+              keyPassword 'android'
+            } }
+          }
+          X
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: SONORA-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Publier la version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk SONORA.apk
+          gh release create "build-${{ github.run_number }}" SONORA.apk --title "SONORA ${{ github.run_number }}" --notes "Mise a jour automatique" --latest
