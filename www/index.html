@@ -42,7 +42,7 @@ footer.big{inset:0;overflow:auto;background:var(--bg);padding:calc(env(safe-area
 .big #sleep{margin-top:8px}.big>#lbtn,.big>#sbtn{margin:8px 4px}
 footer:not(.big) #full{display:none}
 .big #disc{border:1px solid var(--box);background-color:var(--box)!important}
-label:has(#spin){display:none}
+label:has(#spin){display:none!important}
 dialog{background:var(--box);color:var(--fg);border:0;border-radius:18px;width:88vw}
 textarea{width:100%;height:45vh;background:var(--bg);color:var(--fg)}
 #pp::before{-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M8%205v14l11-7z%27/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M8%205v14l11-7z%27/%3E%3C/svg%3E") center/contain no-repeat}
@@ -68,24 +68,32 @@ footer:not(.big)>#lbtn,footer:not(.big)>#sbtn{display:none}
 .news{display:flex;gap:12px;overflow-x:auto}.news button{flex:none;width:130px;padding:0;border-radius:0;background:none;text-align:left}
 .news img{width:130px;height:130px;border-radius:12px;background:var(--box)}
 .news b,.news small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.news small{opacity:.6}
+[data-tab=me]::before{content:"";width:22px;height:22px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M12%204a4%204%200%201%200%200%208%204%204%200%201%200%200-8M4%2021c1-8%2015-8%2016%200%27/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M12%204a4%204%200%201%200%200%208%204%204%200%201%200%200-8M4%2021c1-8%2015-8%2016%200%27/%3E%3C/svg%3E") center/contain no-repeat}
+#avatar{width:130px;height:130px;border-radius:50%;object-fit:cover;background:var(--box);margin-top:16px}
+#account label{display:flex;align-items:center;gap:8px;width:100%}#account input[type=range]{flex:1;accent-color:var(--ac)}
 </style>
 <div class="head"><img src="logo.png" alt=""><h1 id="title">SONORA</h1></div>
-<details><summary>Personnaliser</summary><div class="row">
-<select id="theme"><option value="violet">Violet</option><option value="noir">Noir</option><option value="clair">Clair</option></select>
-<label>Couleur <input type="color" id="color" value="#ffffff"></label>
-<input id="name" placeholder="Nom de l'appli" maxlength="24">
-<label><input type="checkbox" id="spin" checked> Disque animé</label></div></details>
+
 <div class="row"><button class="on" id="imp">Importer</button><input type="file" id="file" accept="audio/*" multiple hidden>
 <input id="q" placeholder="Rechercher un titre"></div>
 <div class="row"><select id="view"></select><button id="new">Nouvelle playlist</button><button id="del" hidden>Supprimer la playlist</button></div>
 <select id="sort"><option value="">Ordre de la liste</option><option value="name">Tri : nom</option><option value="date">Tri : ajout récent</option><option value="plays">Tri : plus écoutés</option></select>
 <img id="pcover" alt="" hidden><button id="pimg" hidden>Image de la playlist</button><input type="file" id="pfile" accept="image/*" hidden>
+<div id="account" hidden style="text-align:center"><img id="avatar" alt="Photo de profil">
+<div class="row" style="justify-content:center"><button id="pick">Changer la photo</button><button id="unpick">Retirer</button><input type="file" id="ava" accept="image/*" hidden></div>
+<input id="pseudo" placeholder="Ton pseudo" maxlength="24"><p id="sum"></p><div style="text-align:left"><h2>Personnaliser mon appli</h2><div class="row">
+<select id="theme"><option value="violet">Violet</option><option value="noir">Noir</option><option value="clair">Clair</option></select>
+<label>Couleur <input type="color" id="color" value="#ffffff"></label>
+<input id="name" placeholder="Nom de l'appli" maxlength="24">
+<label><input type="checkbox" id="spin" checked> Disque animé</label></div><div class="row"><label>Graves<input type="range" id="eq0" min="-10" max="10" value="0"></label><label>Médiums<input type="range" id="eq1" min="-10" max="10" value="0"></label><label>Aigus<input type="range" id="eq2" min="-10" max="10" value="0"></label>
+<select id="fade"><option value="0">Sans fondu</option><option value="3">Fondu 3 s</option><option value="6">Fondu 6 s</option></select></div>
+<div class="row"><button id="bak">Sauvegarder</button><button id="res">Restaurer</button><input type="file" id="rfile" hidden></div></div></div>
 <ul id="list"></ul>
 <dialog id="dlg"><h2 id="dtitle"></h2><div id="stats"></div><textarea id="lyr" placeholder="Colle ou écris les paroles"></textarea><div class="row"><button id="close">Fermer</button></div></dialog>
 <footer><button id="full">Agrandir</button><button id="lbtn">Paroles</button> <button id="sbtn">Statistiques</button><div class="np"><div id="disc"></div><div style="flex:1"><div id="now">Aucun titre en lecture</div><small id="time">0:00 / 0:00</small></div></div>
 <input type="range" id="seek" value="0" max="100" step="any"><audio id="a"></audio>
 <div class="row ctl"><button id="shuf">Aléatoire</button><button id="prev">Précédent</button><button id="pp">Lecture</button><button id="next">Suivant</button><button id="rep">Répéter</button>
-<select id="sleep"><option value="0">Minuteur</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">60 min</option></select></div><nav><button data-tab="home">Accueil</button><button data-tab="search">Rechercher</button><button data-tab="lib">Bibliothèque</button></nav></footer>
+<select id="sleep"><option value="0">Minuteur</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">60 min</option></select></div><nav><button data-tab="home">Accueil</button><button data-tab="search">Rechercher</button><button data-tab="lib">Bibliothèque</button><button data-tab="me">Mon compte</button></nav></footer>
 <script>
 const $=id=>document.getElementById(id);
 let tab='home',up=[],at=0,db,songs=[],s={lists:{},fav:[],hist:[]},queue=[],cur=null,shuf=false,rep=false,timer;
@@ -223,4 +231,45 @@ async function loadNews(){try{const url='https://api.deezer.com/editorial/0/rele
  catch(e){newsState='Sorties indisponibles. Vérifie ta connexion internet.'}
  if(db&&tab=='home')render()}
 loadNews();
+s.eq=s.eq||[0,0,0];s.fade=s.fade||0;
+let ctx,bands;
+function eq(){if(!ctx){if(!s.eq.some(Number))return;ctx=new AudioContext();let n=ctx.createMediaElementSource($('a'));
+  bands=[['lowshelf',200],['peaking',1000],['highshelf',4000]].map(([type,f])=>{const b=ctx.createBiquadFilter();b.type=type;b.frequency.value=f;n.connect(b);n=b;return b});n.connect(ctx.destination)}
+ bands.forEach((b,i)=>b.gain.value=s.eq[i]);ctx.resume()}
+[0,1,2].forEach(i=>{$('eq'+i).value=s.eq[i];$('eq'+i).oninput=e=>{s.eq[i]=+e.target.value;save();eq()}});
+$('a').addEventListener('play',eq);
+$('fade').value=s.fade;$('fade').onchange=e=>{s.fade=+e.target.value;save()};
+let ghost,ramp;
+function stopFade(){clearInterval(ramp);if(ghost){ghost.pause();URL.revokeObjectURL(ghost.src);ghost=null}$('a').volume=1}
+$('a').addEventListener('pause',()=>{if(ghost&&!$('a').ended&&$('a').currentTime>0.5)stopFade()});
+$('a').addEventListener('timeupdate',()=>{const a=$('a'),f=s.fade,left=a.duration-a.currentTime;
+ if(!f||ghost||rep||a.paused||!(left<=f&&a.duration>f*2)||!(up.length||shuf||at<queue.length-1))return;
+ ghost=new Audio(URL.createObjectURL(song().file));ghost.currentTime=a.currentTime;ghost.play();a.volume=0;step(1);
+ let n=0;ramp=setInterval(()=>{n+=.1;const k=Math.min(n/f,1);$('a').volume=k;if(ghost)ghost.volume=1-k;if(k==1)stopFade()},100)});
+const MAGIC='SONORA-backup.sonora';
+const b64=blob=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.readAsDataURL(blob)});
+$('bak').onclick=async()=>{const fs=window.Capacitor?.Plugins?.Filesystem;if(!fs)return alert('Disponible seulement dans l’appli Android.');
+ try{await fs.requestPermissions();$('bak').textContent='Sauvegarde…';
+  const head=new Blob([JSON.stringify({state:s,songs:songs.map(({file,...m})=>({...m,size:file.size,type:file.type}))})]);
+  const all=new Blob([new Uint32Array([head.size]),head,...songs.map(x=>x.file)]),path=MAGIC.replace('.',`-${Date.now()}.`),o={path,directory:'DOCUMENTS'},step_=786432;
+  await fs.writeFile({...o,data:''});
+  for(let i=0;i<all.size;i+=step_)await fs.appendFile({...o,data:await b64(all.slice(i,i+step_))});
+  alert('Sauvegarde créée dans Documents : '+path)}
+ catch(e){alert('Sauvegarde impossible : '+e.message)}$('bak').textContent='Sauvegarder'};
+$('res').onclick=()=>$('rfile').click();
+$('rfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!confirm('Remplacer la bibliothèque actuelle par cette sauvegarde ?'))return;
+ try{const n=new Uint32Array(await f.slice(0,4).arrayBuffer())[0],d=JSON.parse(await f.slice(4,4+n).text());let p=4+n;
+  if(p+d.songs.reduce((t,x)=>t+x.size,0)!=f.size)throw 0;
+  const list=d.songs.map(({size,type,...m})=>({...m,file:f.slice(p,p+=size,type)}));
+  const t=db.transaction('songs','readwrite'),st=t.objectStore('songs');st.clear();list.forEach(x=>st.put(x));
+  t.oncomplete=()=>{localStorage.mm=JSON.stringify(d.state);location.reload()};t.onabort=()=>alert('Restauration impossible : espace insuffisant.')}
+ catch(x){alert('Ce fichier n’est pas une sauvegarde SONORA complète.')}};
+const baseRender=render;
+render=function(){baseRender();const me=tab=='me';$('account').hidden=!me;$('list').hidden=me;$('imp').parentNode.hidden=me;if(!me)return;
+ $('sort').hidden=true;$('avatar').src=s.photo||'logo.png';$('pseudo').value=s.pseudo||'';
+ $('sum').textContent=songs.length+' titres, '+s.fav.length+' favoris, '+Object.keys(s.lists).length+' playlists'};
+$('pick').onclick=()=>$('ava').click();
+$('ava').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{s.photo=await shrink(f);save();render()}catch(x){alert('Photo impossible à enregistrer.')}};
+$('unpick').onclick=()=>{delete s.photo;save();render()};
+$('pseudo').oninput=e=>{s.pseudo=e.target.value;save()};
 </script></html>
