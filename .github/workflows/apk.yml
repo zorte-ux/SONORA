@@ -13,8 +13,17 @@ jobs:
       - run: npx cap add android
       - run: npx cap sync android
       - run: sed -i 's#</manifest>#<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/></manifest>#' android/app/src/main/AndroidManifest.xml
+      - name: Icone SONORA
+        run: |
+          R=android/app/src/main/res
+          mkdir -p $R/drawable-nodpi
+          cp www/logo.png $R/drawable-nodpi/sonora.png
+          for f in $R/mipmap-*dpi/ic_launcher.png $R/mipmap-*dpi/ic_launcher_round.png; do cp www/logo.png "$f"; done
+          for n in ic_launcher ic_launcher_round; do
+            echo '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@android:color/black"/><foreground android:drawable="@drawable/sonora"/></adaptive-icon>' > $R/mipmap-anydpi-v26/$n.xml
+          done
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: MaMusique-apk
+          name: SONORA-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
