@@ -1,8 +1,8 @@
 <!doctype html><html lang="fr"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Ma Musique</title>
+<title>SONORA</title>
 <style>
-:root{--bg:#1c1530;--fg:#f3eefc;--box:#33264f;--ac:#ffb84d}
+:root{--bg:#000;--fg:#fff;--box:#222;--ac:#fff}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px system-ui,sans-serif;padding:calc(env(safe-area-inset-top) + 12px) 14px 260px}
 h1{margin:0 0 12px;font-size:28px}
 button,select,input{font:inherit;color:inherit;background:var(--box);border:0;border-radius:8px;padding:10px 12px}
@@ -21,10 +21,10 @@ footer{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:2p
 @keyframes spin{to{transform:rotate(360deg)}}
 details{margin-bottom:10px}
 </style>
-<h1 id="title">Ma Musique</h1>
+<img src="logo.png" alt="" width="96" height="96" style="display:block;margin:auto;border-radius:20px"><h1 id="title" style="text-align:center;letter-spacing:.3em">SONORA</h1>
 <details><summary>Personnaliser</summary><div class="row">
 <select id="theme"><option value="violet">Violet</option><option value="noir">Noir</option><option value="clair">Clair</option></select>
-<label>Couleur <input type="color" id="color" value="#ffb84d"></label>
+<label>Couleur <input type="color" id="color" value="#ffffff"></label>
 <input id="name" placeholder="Nom de l'appli" maxlength="24">
 <label><input type="checkbox" id="spin" checked> Disque animé</label></div></details>
 <div class="row"><button class="on" id="imp">Importer des MP3</button><input type="file" id="file" accept="audio/*" multiple hidden>
@@ -82,9 +82,9 @@ $('q').oninput=render;$('view').onchange=render;
 $('new').onclick=()=>{const n=(prompt('Nom de la playlist')||'').trim();if(n&&!s.lists[n]){s.lists[n]=[];save();menu();$('view').value='p:'+n;render()}};
 $('del').onclick=()=>{if(confirm('Supprimer cette playlist ?')){delete s.lists[$('view').value.slice(2)];save();menu();render()}};
 const themes={violet:['#1c1530','#f3eefc','#33264f'],noir:['#000000','#ffffff','#222222'],clair:['#ffffff','#1a1a1a','#e8e8ee']};
-s.ui=Object.assign({theme:'violet',color:'#ffb84d',name:'',spin:true},s.ui);
+s.ui=Object.assign({theme:'noir',color:'#ffffff',name:'',spin:true},s.ui);
 function style(){const u=s.ui,r=document.documentElement.style,t=themes[u.theme];['--bg','--fg','--box'].forEach((k,i)=>r.setProperty(k,t[i]));
- r.setProperty('--ac',u.color);r.colorScheme=u.theme=='clair'?'light':'dark';$('title').textContent=u.name||'Ma Musique';document.body.classList.toggle('nospin',!u.spin)}
+ r.setProperty('--ac',u.color);r.colorScheme=u.theme=='clair'?'light':'dark';$('title').textContent=u.name||'SONORA';document.body.classList.toggle('nospin',!u.spin)}
 for(const k of ['theme','color','name'])$(k).value=s.ui[k];$('spin').checked=s.ui.spin;
 for(const k of ['theme','color','name','spin'])$(k).oninput=e=>{s.ui[k]=k=='spin'?e.target.checked:e.target.value;save();style()};
 style();
@@ -96,7 +96,7 @@ $('pp').onclick=toggle;
 a.ontimeupdate=()=>{$('time').textContent=fmt(a.currentTime)+' / '+fmt(a.duration);$('seek').value=a.duration?a.currentTime/a.duration*100:0};
 $('seek').oninput=e=>{if(a.duration)a.currentTime=e.target.value/100*a.duration};
 function state(){const on=!a.paused;document.body.classList.toggle('playing',on);$('pp').textContent=on?'Pause':'Lecture';
- if(ms){ms.setMetadata({title:$('now').textContent,artist:s.ui.name||'Ma Musique'});ms.setPlaybackState({playbackState:on?'playing':'paused'});pos()}}
+ if(ms){ms.setMetadata({title:$('now').textContent,artist:s.ui.name||'SONORA'});ms.setPlaybackState({playbackState:on?'playing':'paused'});pos()}}
 a.onplay=a.onpause=a.onloadedmetadata=a.onseeked=state;
 if(ms){const on=(action,f)=>ms.setActionHandler({action},f);
  on('play',()=>a.play());on('pause',()=>a.pause());on('previoustrack',()=>step(-1));on('nexttrack',()=>step(1));on('seekto',d=>{a.currentTime=d.seekTime})}
