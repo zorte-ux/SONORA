@@ -71,6 +71,12 @@ footer:not(.big)>#lbtn,footer:not(.big)>#sbtn{display:none}
 [data-tab=me]::before{content:"";width:22px;height:22px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M12%204a4%204%200%201%200%200%208%204%204%200%201%200%200-8M4%2021c1-8%2015-8%2016%200%27/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M12%204a4%204%200%201%200%200%208%204%204%200%201%200%200-8M4%2021c1-8%2015-8%2016%200%27/%3E%3C/svg%3E") center/contain no-repeat}
 #avatar{width:130px;height:130px;border-radius:50%;object-fit:cover;background:var(--box);margin-top:16px}
 #account label{display:flex;align-items:center;gap:8px;width:100%}#account input[type=range]{flex:1;accent-color:var(--ac)}
+.card{background:color-mix(in srgb,var(--box) 70%,var(--bg));border-radius:18px;padding:16px;margin:12px 0}
+summary{font-weight:600;font-size:17px}#account details{opacity:1}
+#account .card label{justify-content:space-between;min-height:48px;margin-top:6px}#account label select,#account label input:not([type=range]){max-width:60%}
+#account .card button,#account .card select,#account .card input:not([type=range]){background:var(--bg)}
+#account input[type=color]{width:56px;height:40px;padding:4px}#avatar{margin:0 auto 12px;display:block}
+#sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#sum div{background:var(--box);border-radius:14px;padding:12px 4px;text-align:center;font-size:12px}#sum b{display:block;font-size:22px}
 </style>
 <div class="head"><img src="logo.png" alt=""><h1 id="title">SONORA</h1></div>
 
@@ -79,15 +85,17 @@ footer:not(.big)>#lbtn,footer:not(.big)>#sbtn{display:none}
 <div class="row"><select id="view"></select><button id="new">Nouvelle playlist</button><button id="del" hidden>Supprimer la playlist</button></div>
 <select id="sort"><option value="">Ordre de la liste</option><option value="name">Tri : nom</option><option value="date">Tri : ajout récent</option><option value="plays">Tri : plus écoutés</option></select>
 <img id="pcover" alt="" hidden><button id="pimg" hidden>Image de la playlist</button><input type="file" id="pfile" accept="image/*" hidden>
-<div id="account" hidden style="text-align:center"><img id="avatar" alt="Photo de profil">
-<div class="row" style="justify-content:center"><button id="pick">Changer la photo</button><button id="unpick">Retirer</button><input type="file" id="ava" accept="image/*" hidden></div>
-<div class="row" style="justify-content:center"><button id="check">Rechercher une mise à jour</button></div><input id="pseudo" placeholder="Ton pseudo" maxlength="24"><p id="sum"></p><div style="text-align:left"><h2>Personnaliser mon appli</h2><div class="row">
-<select id="theme"><option value="violet">Violet</option><option value="noir">Noir</option><option value="clair">Clair</option></select>
-<label>Couleur <input type="color" id="color" value="#ffffff"></label>
-<input id="name" placeholder="Nom de l'appli" maxlength="24">
-<label><input type="checkbox" id="spin" checked> Disque animé</label></div><div class="row"><label>Graves<input type="range" id="eq0" min="-10" max="10" value="0"></label><label>Médiums<input type="range" id="eq1" min="-10" max="10" value="0"></label><label>Aigus<input type="range" id="eq2" min="-10" max="10" value="0"></label>
-<select id="fade"><option value="0">Sans fondu</option><option value="3">Fondu 3 s</option><option value="6">Fondu 6 s</option></select></div>
-<div class="row"><button id="bak">Sauvegarder</button><button id="res">Restaurer</button><input type="file" id="rfile" hidden></div></div></div>
+<div id="account" hidden>
+<div class="card" style="text-align:center"><img id="avatar" alt="Changer la photo"><input type="file" id="ava" accept="image/*" hidden><input id="pseudo" placeholder="Ton pseudo" maxlength="24">
+<div class="row" style="justify-content:center"><button id="pick">Changer la photo</button><button id="unpick">Retirer</button></div></div>
+<div id="sum"></div>
+<details class="card" open><summary>Apparence</summary><label>Thème<select id="theme"><option value="violet">Violet</option><option value="noir">Noir</option><option value="clair">Clair</option></select></label>
+<label>Couleur<input type="color" id="color" value="#ffffff"></label><label>Nom<input id="name" placeholder="SONORA" maxlength="24"></label><input type="checkbox" id="spin" checked hidden></details>
+<details class="card"><summary>Son</summary><label>Graves<input type="range" id="eq0" min="-10" max="10" value="0"></label><label>Médiums<input type="range" id="eq1" min="-10" max="10" value="0"></label><label>Aigus<input type="range" id="eq2" min="-10" max="10" value="0"></label>
+<label>Fondu<select id="fade"><option value="0">Désactivé</option><option value="3">3 secondes</option><option value="6">6 secondes</option></select></label></details>
+<details class="card"><summary>Sauvegarde</summary><div class="row"><button id="bak">Sauvegarder</button><button id="res">Restaurer</button><input type="file" id="rfile" hidden></div></details>
+<details class="card"><summary>Application</summary><div class="row"><button id="check">Rechercher une mise à jour</button></div></details>
+</div>
 <ul id="list"></ul>
 <dialog id="dlg"><h2 id="dtitle"></h2><div id="stats"></div><textarea id="lyr" placeholder="Colle ou écris les paroles"></textarea><div class="row"><button id="close">Fermer</button></div></dialog>
 <footer><button id="full">Agrandir</button><button id="lbtn">Paroles</button> <button id="sbtn">Statistiques</button><div class="np"><div id="disc"></div><div style="flex:1"><div id="now">Aucun titre en lecture</div><small id="time">0:00 / 0:00</small></div></div>
@@ -219,15 +227,17 @@ $('sbtn').onclick=()=>{const m=month(),top=Object.entries(m.n).sort((a,b)=>b[1]-
  open_('Ce mois-ci',false)};
 $('close').onclick=()=>$('dlg').close();
 document.querySelector('.np').onclick=()=>{const f=document.querySelector('footer');if(!f.classList.contains('big')){f.classList.add('big');count()}};
-let albums=[],newsState='Chargement des sorties…';
+let newsTitle='Dernières sorties d’albums',albums=[],newsState='Chargement des sorties…';
 try{albums=JSON.parse(localStorage.news)||[]}catch(e){}
-function news(){const t=document.createElement('h2');t.textContent='Dernières sorties d’albums';const row=document.createElement('div');row.className='news';
+function news(){const t=document.createElement('h2');t.textContent=newsTitle;const row=document.createElement('div');row.className='news';
  for(const x of albums){const b=document.createElement('button'),i=new Image(),n=document.createElement('b'),r=document.createElement('small');
   i.src=x.cover_medium;i.alt='';n.textContent=x.title;r.textContent=x.artist?.name||'';b.append(i,n,r);b.onclick=()=>window.open(x.link,'_blank');row.append(b)}
- if(!albums.length)row.textContent=newsState;$('list').append(t,row)}
-async function loadNews(){try{const url='https://api.deezer.com/editorial/0/releases?limit=12',http=window.Capacitor?.Plugins?.CapacitorHttp;
-  const d=http?(await http.get({url})).data:await(await fetch(url)).json();
-  const list=(typeof d=='string'?JSON.parse(d):d).data;if(!list?.length)throw 0;albums=list;localStorage.news=JSON.stringify(list)}
+ if(!albums.length){row.textContent=newsState;btn(row,'Réessayer',()=>{loadNews();render()})}$('list').append(t,row)}
+async function getList(path){const url='https://api.deezer.com/'+path,http=window.Capacitor?.Plugins?.CapacitorHttp;
+ let d=http?(await http.get({url,connectTimeout:8000,readTimeout:8000})).data:await(await fetch(url)).json();
+ if(typeof d=='string')d=JSON.parse(d);if(!d.data?.length)throw 0;return d.data}
+async function loadNews(){newsState='Chargement…';try{try{albums=await getList('editorial/0/releases?limit=12');newsTitle='Dernières sorties d’albums'}
+ catch(e){albums=await getList('chart/0/albums?limit=12');newsTitle='Albums du moment'}localStorage.news=JSON.stringify(albums)}
  catch(e){newsState='Sorties indisponibles. Vérifie ta connexion internet.'}
  if(db&&tab=='home')render()}
 loadNews();
@@ -267,8 +277,8 @@ $('rfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f|
 const baseRender=render;
 render=function(){baseRender();const me=tab=='me';$('account').hidden=!me;$('list').hidden=me;$('imp').parentNode.hidden=me;if(!me)return;
  $('sort').hidden=true;$('avatar').src=s.photo||'logo.png';$('pseudo').value=s.pseudo||'';
- $('sum').textContent=songs.length+' titres, '+s.fav.length+' favoris, '+Object.keys(s.lists).length+' playlists'};
-$('pick').onclick=()=>$('ava').click();
+ $('sum').innerHTML=[[songs.length,'Titres'],[s.fav.length,'Favoris'],[Object.keys(s.lists).length,'Playlists']].map(([n,t])=>`<div><b>${n}</b>${t}</div>`).join('')};
+$('avatar').onclick=$('pick').onclick=()=>$('ava').click();
 $('ava').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{s.photo=await shrink(f);save();render()}catch(x){alert('Photo impossible à enregistrer.')}};
 $('unpick').onclick=()=>{delete s.photo;save();render()};
 $('pseudo').oninput=e=>{s.pseudo=e.target.value;save()};
